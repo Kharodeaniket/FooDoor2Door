@@ -1,5 +1,13 @@
 package com.jsp.service;
 
-public interface FoodItemService {
+import com.jsp.entity.FoodItem;
+import com.jsp.entity.Restaurant;
+import java.util.List;
 
+public interface FoodItemService {
+    void saveFood(FoodItem foodItem);
+    FoodItem getFoodById(int id);
+    List<FoodItem> getFoodByRestaurant(Restaurant restaurant);
+    List<FoodItem> smartSearch(String keyword);
+	
 }
