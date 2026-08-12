@@ -110,6 +110,11 @@ public class UserController {
         return "redirect:/forgot";
     }
 
+    
+    @GetMapping("/test")
+    public String testPage() {
+        return "test";
+    }
     @PostMapping("/reset-password")
     public String resetPassword(@RequestParam String password, HttpSession session) {
         String email = (String) session.getAttribute("resetEmail");
