@@ -16,7 +16,7 @@ public class FoodItem {
     private String description;
     private double price;
     private String category;
-    private boolean isVeg;
+    private boolean veg;
     private boolean isAvailable;
 
     public int getId() { return id; }
@@ -31,8 +31,8 @@ public class FoodItem {
     public void setPrice(double price) { this.price = price; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
-    public boolean isVeg() { return isVeg; }
-    public void setVeg(boolean veg) { isVeg = veg; }
+    public boolean isVeg() { return veg; }
+    public void setVeg(boolean veg) { veg = veg; }
     public boolean isAvailable() { return isAvailable; }
     public void setAvailable(boolean available) { isAvailable = available; }
 }

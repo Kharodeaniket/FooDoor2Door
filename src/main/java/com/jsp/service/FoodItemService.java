@@ -9,5 +9,5 @@ public interface FoodItemService {
     FoodItem getFoodById(int id);
     List<FoodItem> getFoodByRestaurant(Restaurant restaurant);
     List<FoodItem> smartSearch(String keyword);
-	
+    void deleteFood(int id);
 }

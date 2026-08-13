@@ -46,4 +46,34 @@ public class FoodItemController {
         model.addAttribute("keyword", keyword);
         return "search_results"; // We will create this JSP later
     }
+    
+    
+    // Show Edit Food Form
+    @GetMapping("/food/edit")
+    public String editFoodForm(@RequestParam int foodId, Model model) {
+        FoodItem food = foodItemService.getFoodById(foodId);
+        model.addAttribute("food", food);
+        return "edit_food";
+    }
+
+    // Handle Update Food Form
+    @PostMapping("/food/update")
+    public String updateFood(FoodItem foodItem) {
+        // Preserve the restaurant mapping when updating
+        FoodItem existingFood = foodItemService.getFoodById(foodItem.getId());
+        foodItem.setRestaurant(existingFood.getRestaurant());
+        
+        foodItemService.saveFood(foodItem);
+        return "redirect:/restaurant/menu?restaurantId=" + existingFood.getRestaurant().getId();
+    }
+
+    // Handle Delete Food
+    @GetMapping("/food/delete")
+    public String deleteFood(@RequestParam int foodId) {
+        FoodItem food = foodItemService.getFoodById(foodId);
+        int restaurantId = food.getRestaurant().getId();
+        
+        foodItemService.deleteFood(foodId);
+        return "redirect:/restaurant/menu?restaurantId=" + restaurantId;
+    }
 }

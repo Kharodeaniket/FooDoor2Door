@@ -33,4 +33,11 @@ public class FoodItemServiceImpl implements FoodItemService {
     public List<FoodItem> smartSearch(String keyword) {
         return foodItemRepo.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrCategoryContainingIgnoreCase(keyword, keyword, keyword);
     }
+
+	@Override
+	public void deleteFood(int id) {
+		// TODO Auto-generated method stub
+		foodItemRepo.deleteById(id);
+		
+	}
 }

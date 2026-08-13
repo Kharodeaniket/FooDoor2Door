@@ -35,28 +35,7 @@ public class OrderController {
     @Autowired
     private EmailService emailService;
 
-    @Value("${razorpay.key.id}")
-    private String razorpayKeyId;
-    @Value("${razorpay.key.secret}")
-    private String razorpayKeySecret;
-
-    @GetMapping("/checkout")
-    public String checkout(HttpSession session, Model model) {
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart == null || cart.getItems().isEmpty()) return "redirect:/user/dashboard";
-
-        double subtotal = cart.getTotalAmount();
-        double gst = subtotal * 0.05;
-        double delivery = cart.getDeliveryCharge();
-        double total = subtotal + gst + delivery;
-
-        model.addAttribute("subtotal", subtotal);
-        model.addAttribute("gst", gst);
-        model.addAttribute("delivery", delivery);
-        model.addAttribute("total", total);
-
-        return "checkout";
-    }
+   
 
     // NEW: Endpoint to create Razorpay Order ID
     @PostMapping("/order/createRazorpayOrder")
@@ -174,5 +153,49 @@ public class OrderController {
             return "redirect:/delivery/dashboard";
         }
         return "redirect:/restaurant/orders?restaurantId=" + order.getRestaurant().getId();
+    }
+    // Inject Razorpay keys from application.properties
+    @Value("${razorpay.key.id}")
+    private String razorpayKeyId;
+    @Value("${razorpay.key.secret}")
+    private String razorpayKeySecret;
+
+    // Show Checkout Page (Generates Razorpay Order ID on page load)
+    @GetMapping("/checkout")
+    public String checkout(HttpSession session, Model model) {
+        Cart cart = (Cart) session.getAttribute("cart");
+        if (cart == null || cart.getItems().isEmpty()) return "redirect:/user/dashboard";
+
+        double subtotal = cart.getTotalAmount();
+        double gst = subtotal * 0.05;
+        double delivery = cart.getDeliveryCharge();
+        double total = subtotal + gst + delivery;
+
+        model.addAttribute("subtotal", subtotal);
+        model.addAttribute("gst", gst);
+        model.addAttribute("delivery", delivery);
+        model.addAttribute("total", total);
+
+        // Create Razorpay Order ID right here
+        try {
+            RazorpayClient razorpay = new RazorpayClient(razorpayKeyId, razorpayKeySecret);
+            JSONObject orderRequest = new JSONObject();
+            orderRequest.put("amount", (int)(total * 100)); // amount in paise
+            orderRequest.put("currency", "INR");
+            orderRequest.put("receipt", "receipt_order_123");
+
+            com.razorpay.Order razorpayOrder = razorpay.orders.create(orderRequest);
+            
+            // Pass these to the JSP so JavaScript can use them
+            model.addAttribute("razorpayOrderId", razorpayOrder.get("id"));
+            model.addAttribute("razorpayAmount", razorpayOrder.get("amount"));
+            model.addAttribute("razorpayKeyId", razorpayKeyId);
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("razorpayError", "Could not initialize Razorpay. Please use COD.");
+        }
+
+        return "checkout";
     }
 }
